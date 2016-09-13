@@ -120,17 +120,19 @@
     titanic_replace$Fare[ind3] = median
     titanic_ori = titanic_replace
 
-###2.2.4) Embarked has two missing values. 
+###2.2.4) Embarked has two missing values. Since majority belong to Southampton (S), we assign the missing values with 'S' value
     titanic_ori$Embarked[which(is.na( titanic_ori$Embarked))] <- 'S'
     summary(titanic_ori)
 ![](https://github.com/anagar20/Titanic-Machine-Learning-from-Disaster/blob/master/Images/img15.png)
-
+###2.2.5) There are a number of different titles associated with the names listed.
     head(titanic_ori$Name,15)
 ![](https://github.com/anagar20/Titanic-Machine-Learning-from-Disaster/blob/master/Images/img16.png)
 
+###So we separate the titles from all the names and deduce possible information
     titanic_ori$Title <- gsub('(.*, )|(\\..*)', '', titanic_ori$Name)
 
     table(titanic_ori$Sex, titanic_ori$Title)
+![](https://github.com/anagar20/Titanic-Machine-Learning-from-Disaster/blob/master/Images/img21.png)
 
     rare_title <- c('Dona', 'Lady', 'the Countess','Capt', 'Col', 'Don', 
                 'Dr', 'Major', 'Rev', 'Sir', 'Jonkheer')
@@ -149,6 +151,9 @@
     Survived = titanic_or$Survived   
     titanic_ori$Survived =Survived
 
+#3)Prediction
+
+##3.1) Splitting the training set into training set and test set
     set.seed(567)
 ###Now we split the training set into training set and test set in 80:20 ratio so that we can calculate the accuracy, specificity and sensitivity which are the measures used to determine how well a model is doing
 
@@ -156,7 +161,7 @@
     training_set <- titanic_ori[index_train, ]
     test_set = titanic_ori[-index_train, ]
 
-##Building the model
+##3.2)Prediction models
 ###1st model
     model1 = glm(Survived ~ Sex+Pclass+SibSp+Title,data = training_set, family="binomial")
     summary(model1)
@@ -172,7 +177,7 @@
     summary(model1)
 ![](https://github.com/anagar20/Titanic-Machine-Learning-from-Disaster/blob/master/Images/img19.png)
 
-##Prediction
+##3.3)Prediction
     testpred_model_1 = predict(model1,newdata =test_set,type="response")
     range(testpred_model_1)
 [1] 0.01714922 0.97459024
@@ -189,3 +194,11 @@
     acc <- sum(diag(conf)) / nrow(test_set)
     acc
 [1] 0.8156425
+
+#4)Submission
+    pred=ifelse(testpred_model_1>0.55,1,0)
+
+    submission <- data.frame(PassengerID = titanic_test$PassengerId, Survived = pred)
+
+    write.csv(submission, file = 'Submission', row.names = F)
+   ####A csv file will be created with the predictions in the folder containing the data sets (Training/test sets)
