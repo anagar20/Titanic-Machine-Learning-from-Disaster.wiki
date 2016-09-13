@@ -111,6 +111,7 @@
     titanic_replace$Age[na_index3] = median_age_3
     titanic_ori = titanic_replace
 
+##2.3) Replacing the outlier fares with the median values
     ind = which(titanic_ori$Fare<500)
     ind1 = which(titanic_ori$Fare>500)
     median=median(titanic_ori$Fare[ind],na.rm=TRUE)
@@ -120,11 +121,11 @@
     titanic_replace$Fare[ind3] = median
     titanic_ori = titanic_replace
 
-###2.2.4) Embarked has two missing values. Since majority belong to Southampton (S), we assign the missing values with 'S' value
+##2.4) Embarked has two missing values. Since majority belong to Southampton (S), we assign the missing values with 'S' value
     titanic_ori$Embarked[which(is.na( titanic_ori$Embarked))] <- 'S'
     summary(titanic_ori)
 ![](https://github.com/anagar20/Titanic-Machine-Learning-from-Disaster/blob/master/Images/img15.png)
-###2.2.5) There are a number of different titles associated with the names listed.
+##2.5) There are a number of different titles associated with the names listed.
     head(titanic_ori$Name,15)
 ![](https://github.com/anagar20/Titanic-Machine-Learning-from-Disaster/blob/master/Images/img16.png)
 
